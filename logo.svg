@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- thobbiz mark: a small t, its foot crossing into a tilted Z with a long base -->
+  <rect width="32" height="32" rx="8" fill="#0d0e13"/>
+  <g transform="translate(1.9 1.7)" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.6 4.5V18Q8.6 20.7 10.9 20.4"/>
+    <path d="M4.6 9.2H13"/>
+    <path stroke-width="2" d="M6.8 17L15.9 14.2L12.9 24.3L23.8 20.9"/>
+  </g>
+</svg>

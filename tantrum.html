@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tantrum · thobbiz</title>
+  <meta name="description" content="Tantrum: a round-robin HTTP load balancer in Go with health checks and retry-on-failure.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="icon" href="logo.svg?v=9" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Set theme before first paint: saved choice, else system setting
+    (function () {
+      var t;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+</head>
+<body class="page-doc">
+  <canvas class="infinity" aria-hidden="true"></canvas>
+  <div class="me" aria-hidden="true">
+    <img class="me-base" src="img/me-base.png" alt="">
+    <img class="me-brows brow-still" src="img/me-brows.png" alt="">
+    <img class="me-brows brow-raise" src="img/me-brows.png" alt="">
+  </div>
+
+  <header class="bar">
+    <a class="brand" href="index.html" aria-label="thobbiz, home"><span aria-hidden="true">th<span class="brand-o">o</span>bbiz</span></a>
+    <nav aria-label="Pages">
+      <ul class="nav">
+        <li><a href="index.html">home</a></li>
+        <li><a href="about.html">about</a></li>
+        <li><a href="repos.html">repos</a></li>
+      </ul>
+    </nav>
+    <span class="bar-spacer"></span>
+    <span class="bar-seg bar-right clock-seg"><span class="clock">lagos --:--:-- wat</span></span>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
+        <g class="eye-open">
+          <path d="M5 13C8 8.8 16 8.8 19 13"/>
+          <circle cx="12" cy="13.6" r="1.5" fill="currentColor" stroke="none"/>
+        </g>
+        <g class="eye-shut">
+          <path d="M5 13H19"/>
+        </g>
+      </svg>
+    </button>
+  </header>
+
+  <main class="wrap">
+
+    <article class="doc">
+      <p class="crumbs"><a href="index.html">home</a> / work / tantrum</p>
+      <h1>tantrum</h1>
+      <p class="summary">A small round-robin HTTP load balancer written in Go, with active health checks and automatic retry-on-failure. Like the name suggests: it takes a request and throws it at the right server.</p>
+      <dl class="meta">
+        <dt>lang</dt><dd>Go 1.24+ (uses <code>strings.SplitSeq</code>)</dd>
+        <dt>listens</dt><dd>:8080</dd>
+        <dt>year</dt><dd>2026</dd>
+        <dt>src</dt><dd><a href="https://github.com/thobbiz/tantrum" target="_blank" rel="noopener">github.com/thobbiz/tantrum</a></dd>
+      </dl>
+
+      <section>
+        <h2 class="label"><span>architecture</span><span class="rule"></span></h2>
+<pre class="block">                 ┌─────────────┐
+    client ────▶ │   tantrum   │
+                 │   (:8080)   │
+                 └──────┬──────┘
+                        │
+           round robin, skips dead backends
+                        │
+       ┌────────────────┼────────────────┐
+       ▼                ▼                ▼
+ ┌───────────┐    ┌───────────┐    ┌───────────┐
+ │ backend 1 │    │ backend 2 │    │ backend 3 │
+ └───────────┘    └───────────┘    └───────────┘
+       ▲                ▲                ▲
+       └────────────────┴────────────────┘
+             periodic health checks
+             (independent goroutine)</pre>
+        <p>Two things run concurrently. <strong>The health checker</strong> runs in its own goroutine, probing every backend once at startup and then on a fixed interval, marking each one alive or dead. <strong>The request handler</strong> picks the next alive backend with an atomic round-robin counter, forwards the request through that backend&rsquo;s <code>httputil.ReverseProxy</code>, and if the attempt fails, retries against a different alive backend. A failed live request marks its backend dead immediately, without waiting for the next health check.</p>
+      </section>
+
+      <section>
+        <h2 class="label"><span>request_path</span><span class="rule"></span></h2>
+        <ol>
+          <li>A request arrives on <code>:8080</code>.</li>
+          <li>tantrum picks the next alive backend in round-robin order.</li>
+          <li>The request is forwarded. Any status under 500 goes back to the client as-is.</li>
+          <li>On a connection error or a 5xx, that backend is marked dead and, for idempotent methods only, the request is retried on the next alive, untried backend.</li>
+          <li>If every alive backend is exhausted, the client gets <code>503 Service Unavailable</code>.</li>
+        </ol>
+        <p>Retries work by buffering the request body (it can only be read once) and sending each attempt&rsquo;s response into an in-memory buffer. Nothing touches the real connection until an attempt succeeds or every backend has been tried.</p>
+      </section>
+
+      <section>
+        <h2 class="label"><span>properties</span><span class="rule"></span></h2>
+        <ul>
+          <li>Round-robin routing across a configurable set of backends</li>
+          <li>Active health checks, with an immediate check on startup so no backend is trusted blindly</li>
+          <li>Automatic failover, invisible to the client</li>
+          <li>Idempotency-aware retries: <code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>, <code>PUT</code>, <code>DELETE</code> are retried; <code>POST</code> is tried once</li>
+          <li>Graceful shutdown on <code>SIGINT</code> / <code>SIGTERM</code>: in-flight requests finish first</li>
+          <li>Runtime configuration through flags or environment variables</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="label"><span>flags</span><span class="rule"></span></h2>
+        <div class="table-scroll">
+        <table class="table">
+          <thead><tr><th>flag</th><th>env</th><th>default</th></tr></thead>
+          <tbody>
+            <tr><td><code>-backends</code></td><td><code>BACKENDS</code></td><td><code>http://localhost:8081,:8082,:8083</code></td></tr>
+            <tr><td><code>-health-interval</code></td><td><code>HEALTH_INTERVAL</code></td><td><code>10s</code></td></tr>
+          </tbody>
+        </table>
+        </div>
+<pre class="block"><span class="c"># zero config</span>
+go run .
+
+<span class="c"># custom backends and interval</span>
+go run . -backends <span class="k">"http://localhost:9001,http://localhost:9002"</span> -health-interval 5s
+
+<span class="c"># via environment (flags win if both are set)</span>
+BACKENDS=<span class="k">"http://api-1:8080,http://api-2:8080"</span> HEALTH_INTERVAL=15s go run .</pre>
+      </section>
+
+      <section>
+        <h2 class="label"><span>known_limits</span><span class="rule"></span></h2>
+        <ul>
+          <li>Responses are buffered in memory, not streamed, so it isn&rsquo;t suited to large downloads, chunked responses or SSE yet.</li>
+          <li>Health checks hit <code>/</code>, not a dedicated health endpoint.</li>
+          <li>No weighting or least-connections strategy.</li>
+          <li>No TLS. The backend list is static for the life of the process.</li>
+        </ul>
+        <p class="mid">Next: a configurable health path, automated tests for the retry path, an optional streaming mode, pluggable strategies.</p>
+      </section>
+
+      <nav class="pager" aria-label="Projects"><a href="katastima.html"><span class="dim">&larr; prev</span>katastima</a><a href="hypr-go.html" style="text-align:right"><span class="dim">next &rarr;</span>hypr-go</a></nav>
+    </article>
+
+  </main>
+
+  <script src="site.js"></script>
+  <script src="infinity.js"></script>
+</body>
+</html>

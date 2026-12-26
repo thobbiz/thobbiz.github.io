@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>avatr · thobbiz</title>
+  <meta name="description" content="AVATR: an Android app that generates images from text prompts with Hugging Face models.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="icon" href="logo.svg?v=9" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Set theme before first paint: saved choice, else system setting
+    (function () {
+      var t;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+</head>
+<body class="page-doc">
+  <canvas class="infinity" aria-hidden="true"></canvas>
+  <div class="me" aria-hidden="true">
+    <img class="me-base" src="img/me-base.png" alt="">
+    <img class="me-brows brow-still" src="img/me-brows.png" alt="">
+    <img class="me-brows brow-raise" src="img/me-brows.png" alt="">
+  </div>
+
+  <header class="bar">
+    <a class="brand" href="index.html" aria-label="thobbiz, home"><span aria-hidden="true">th<span class="brand-o">o</span>bbiz</span></a>
+    <nav aria-label="Pages">
+      <ul class="nav">
+        <li><a href="index.html">home</a></li>
+        <li><a href="about.html">about</a></li>
+        <li><a href="repos.html">repos</a></li>
+      </ul>
+    </nav>
+    <span class="bar-spacer"></span>
+    <span class="bar-seg bar-right clock-seg"><span class="clock">lagos --:--:-- wat</span></span>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
+        <g class="eye-open">
+          <path d="M5 13C8 8.8 16 8.8 19 13"/>
+          <circle cx="12" cy="13.6" r="1.5" fill="currentColor" stroke="none"/>
+        </g>
+        <g class="eye-shut">
+          <path d="M5 13H19"/>
+        </g>
+      </svg>
+    </button>
+  </header>
+
+  <main class="wrap">
+
+    <article class="doc">
+      <p class="crumbs"><a href="index.html">home</a> / work / avatr</p>
+      <h1>avatr</h1>
+      <p class="summary">An AI-powered Android app built with Jetpack Compose that generates images from text prompts, using Hugging Face image-generation models, behind a clean, minimalist UI.</p>
+      <dl class="meta">
+        <dt>lang</dt><dd>Kotlin</dd>
+        <dt>ui</dt><dd>Jetpack Compose</dd>
+        <dt>year</dt><dd>2024</dd>
+        <dt>src</dt><dd><a href="https://github.com/thobbiz/AVATR" target="_blank" rel="noopener">github.com/thobbiz/AVATR</a></dd>
+      </dl>
+
+      <section>
+        <h2 class="label"><span>screens</span><span class="rule"></span></h2>
+        <div class="shots">
+          <figure><img src="img/avatr/home.png" alt="AVATR home screen" loading="lazy" width="431" height="927"><figcaption>home</figcaption></figure>
+          <figure><img src="img/avatr/collections.png" alt="AVATR collections screen" loading="lazy" width="430" height="935"><figcaption>collections</figcaption></figure>
+          <figure><img src="img/avatr/preferences.png" alt="AVATR preferences screen" loading="lazy" width="425" height="926"><figcaption>preferences</figcaption></figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="label"><span>features</span><span class="rule"></span></h2>
+        <ul>
+          <li>Generate images from text prompts</li>
+          <li>Upload an image and generate variations of it</li>
+          <li>A dynamic app icon that follows the light / dark theme</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="label"><span>stack</span><span class="rule"></span></h2>
+        <ul>
+          <li>Kotlin, Jetpack Compose</li>
+          <li>Retrofit for the API calls</li>
+          <li>Coroutines &amp; Flow for async work</li>
+          <li>Hugging Face image-generation models</li>
+        </ul>
+        <p class="mid">Builds with Android Studio Giraffe+, JDK 17+, for API 26+.</p>
+      </section>
+
+      <nav class="pager" aria-label="Projects"><a href="hypr-go.html"><span class="dim">&larr; prev</span>hypr-go</a><a href="repos.html" style="text-align:right"><span class="dim">next &rarr;</span>all repos</a></nav>
+    </article>
+
+  </main>
+
+  <script src="site.js"></script>
+  <script src="infinity.js"></script>
+</body>
+</html>

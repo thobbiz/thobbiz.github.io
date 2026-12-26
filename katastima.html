@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>katastima · thobbiz</title>
+  <meta name="description" content="Katastima: an append-only Bitcask-style key-value store written from scratch in Go.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="icon" href="logo.svg?v=9" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Set theme before first paint: saved choice, else system setting
+    (function () {
+      var t;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+      document.documentElement.classList.add('js');
+    })();
+  </script>
+</head>
+<body class="page-doc">
+  <canvas class="infinity" aria-hidden="true"></canvas>
+  <div class="me" aria-hidden="true">
+    <img class="me-base" src="img/me-base.png" alt="">
+    <img class="me-brows brow-still" src="img/me-brows.png" alt="">
+    <img class="me-brows brow-raise" src="img/me-brows.png" alt="">
+  </div>
+
+  <header class="bar">
+    <a class="brand" href="index.html" aria-label="thobbiz, home"><span aria-hidden="true">th<span class="brand-o">o</span>bbiz</span></a>
+    <nav aria-label="Pages">
+      <ul class="nav">
+        <li><a href="index.html">home</a></li>
+        <li><a href="about.html">about</a></li>
+        <li><a href="repos.html">repos</a></li>
+      </ul>
+    </nav>
+    <span class="bar-spacer"></span>
+    <span class="bar-seg bar-right clock-seg"><span class="clock">lagos --:--:-- wat</span></span>
+    <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
+        <g class="eye-open">
+          <path d="M5 13C8 8.8 16 8.8 19 13"/>
+          <circle cx="12" cy="13.6" r="1.5" fill="currentColor" stroke="none"/>
+        </g>
+        <g class="eye-shut">
+          <path d="M5 13H19"/>
+        </g>
+      </svg>
+    </button>
+  </header>
+
+  <main class="wrap">
+
+    <article class="doc">
+      <p class="crumbs"><a href="index.html">home</a> / work / katastima</p>
+      <h1>katastima</h1>
+      <p class="summary">An append-only, persistent key-value store written in Go, modelled after the Bitcask storage model. All writes go to an active log segment, with an in-memory hash index mapping each key to its byte offset on disk. Reads are a single disk seek. Built as a deep dive into storage-engine internals and systems-level Go.</p>
+      <dl class="meta">
+        <dt>lang</dt><dd>Go 1.24+</dd>
+        <dt>model</dt><dd>Bitcask &mdash; <a href="https://riak.com/assets/bitcask-a-log-structured-hash-table-for-fast-key-value-data.pdf" target="_blank" rel="noopener">a log-structured hash table</a></dd>
+        <dt>year</dt><dd>2026</dd>
+        <dt>src</dt><dd><a href="https://github.com/thobbiz/katastima" target="_blank" rel="noopener">github.com/thobbiz/katastima</a></dd>
+      </dl>
+
+      <section>
+        <h2 class="label"><span>how_it_works</span><span class="rule"></span></h2>
+        <ul>
+          <li><strong>Writes</strong> are appended to the active data segment as fixed-format binary records. Nothing is ever overwritten in place.</li>
+          <li><strong>Reads</strong> look up the key in the in-memory key table to get the exact byte offset, then do a single <code>ReadAt</code> against the right segment file.</li>
+          <li><strong>Deletes</strong> write a tombstone record instead of touching old data. In the index the key is marked with a sentinel offset of <code>-1</code>.</li>
+          <li><strong>Segment rollover</strong>: when the active segment reaches 500&nbsp;MB it is archived and a fresh one is opened.</li>
+          <li><strong>Index recovery</strong>: on <code>Open</code>, every segment is replayed in order (inactive first, then active) to rebuild the full key table.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="label"><span>record_format</span><span class="rule"></span></h2>
+        <p>Every record on disk is a 21-byte header followed by the raw key and value bytes. Hover a field.</p>
+        <div class="bytes" role="img" aria-label="Record layout: file id 8 bytes, timestamp 4, key length 4, value length 4, tombstone 1, then key N bytes and value M bytes">
+          <div class="bytes-row" style="grid-template-columns: 8fr 4fr 4fr 4fr 1.8fr 6fr 8fr">
+            <div class="field"><b>file_id</b><span>8 B</span></div>
+            <div class="field"><b>tstamp</b><span>4 B</span></div>
+            <div class="field"><b>key_len</b><span>4 B</span></div>
+            <div class="field"><b>val_len</b><span>4 B</span></div>
+            <div class="field"><b>t</b><span>1 B</span></div>
+            <div class="field var"><b>key</b><span>N B</span></div>
+            <div class="field var"><b>value</b><span>M B</span></div>
+          </div>
+          <div class="offsets" style="grid-template-columns: 8fr 4fr 4fr 4fr 1.8fr 6fr 8fr" aria-hidden="true">
+            <span>0x00</span><span>0x08</span><span>0x0C</span><span>0x10</span><span>0x14</span><span>0x15</span><span>0x15+N</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+        <table class="table">
+          <thead><tr><th>field</th><th>size</th><th>description</th></tr></thead>
+          <tbody>
+            <tr><td>file_id</td><td>8 bytes</td><td>ID of the segment file</td></tr>
+            <tr><td>timestamp</td><td>4 bytes</td><td>Unix timestamp of the write</td></tr>
+            <tr><td>key_len</td><td>4 bytes</td><td>Length of the key in bytes</td></tr>
+            <tr><td>val_len</td><td>4 bytes</td><td>Length of the value in bytes</td></tr>
+            <tr><td>tombstone</td><td>1 byte</td><td><code>1</code> if this record is a delete marker</td></tr>
+            <tr><td>key</td><td>N bytes</td><td>Raw key bytes</td></tr>
+            <tr><td>value</td><td>M bytes</td><td>Raw value bytes</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="label"><span>usage</span><span class="rule"></span></h2>
+<pre class="block"><span class="c">// Open (or create) a store at a directory</span>
+kv, err := store.Open(<span class="k">"./data"</span>)
+<span class="k">if</span> err != nil {
+    log.Fatal(err)
+}
+<span class="k">defer</span> kv.Close()
+
+kv.Put([]byte(<span class="k">"name"</span>), []byte(<span class="k">"thobbiz"</span>))   <span class="c">// write</span>
+value, err := kv.Get([]byte(<span class="k">"name"</span>))      <span class="c">// read: one seek</span>
+kv.Delete([]byte(<span class="k">"name"</span>))                   <span class="c">// tombstone</span></pre>
+      </section>
+
+      <section>
+        <h2 class="label"><span>properties</span><span class="rule"></span></h2>
+        <ul>
+          <li>Append-only writes for sequential I/O</li>
+          <li>In-memory hash index for O(1) average-case reads</li>
+          <li>Concurrent reads via <code>sync.RWMutex</code></li>
+          <li>Automatic segment rollover at 500&nbsp;MB</li>
+          <li>Tombstone-based deletes</li>
+          <li>Full index recovery on startup across multiple segments</li>
+          <li>Benchmark suite comparing sequential and concurrent throughput against <code>sync.Map</code>: <code>go test -bench=. -benchmem</code></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="label"><span>layout</span><span class="rule"></span></h2>
+<pre class="block">katastima/
+├── store/
+│   ├── store.go     <span class="c"># KVStore, Open, Close, NewStore</span>
+│   ├── index.go     <span class="c"># KeyTable and BuildIndex</span>
+│   ├── segment.go   <span class="c"># data segments, append, rollover</span>
+│   ├── record.go    <span class="c"># binary record encode / decode</span>
+│   └── ops.go       <span class="c"># public API: Put, Get, Delete</span>
+├── internal/fileutil/
+│   └── fileutil.go  <span class="c"># file creation, IDs, names</span>
+├── bench_test.go
+└── main.go</pre>
+      </section>
+
+      <section>
+        <h2 class="label"><span>prior_art</span><span class="rule"></span></h2>
+        <p>Inspired by <a href="https://github.com/basho/bitcask" target="_blank" rel="noopener">bitcask</a>, <a href="https://github.com/galalen/minkv" target="_blank" rel="noopener">minkv</a>, <a href="https://github.com/avinassh/py-caskdb" target="_blank" rel="noopener">py-caskdb</a> and <a href="https://github.com/talent-plan/tinykv" target="_blank" rel="noopener">tinykv</a>.</p>
+      </section>
+
+      <nav class="pager" aria-label="Projects"><a href="index.html"><span class="dim">&larr; back</span>home</a><a href="tantrum.html" style="text-align:right"><span class="dim">next &rarr;</span>tantrum</a></nav>
+    </article>
+
+  </main>
+
+  <script src="site.js"></script>
+  <script src="infinity.js"></script>
+</body>
+</html>
