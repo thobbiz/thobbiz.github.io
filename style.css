@@ -652,14 +652,27 @@ html.pong-live .pong i { display: none; }
 .daemons .saves { flex-basis: 100%; font-size: 0.9em; color: var(--ash-600); }
 .daemons .saves::before { content: "saves: "; color: var(--secondary); }
 .daemons .saves.profile::before { content: "profile: "; }
+.daemons .saves.genres::before { content: "genres: "; }
+.daemons .saves.favs::before { content: "favs: "; }
 .daemons .saves a { text-decoration: none; border-bottom: 1px solid var(--ash-200); }
 .daemons .saves a:hover { color: var(--primary); border-color: var(--tertiary); }
 
 /* games: the blinking title-screen prompt */
 .start { font-family: var(--mono); font-size: 13px; color: var(--tertiary); animation: blink 1s steps(1) infinite; }
 
+/* music: a little equaliser, each bar on its own beat */
+.eq { display: inline-flex; align-items: flex-end; gap: 3px; height: 20px; }
+.eq i { width: 4px; height: 100%; background: var(--primary); transform: scaleY(0.4); transform-origin: bottom; animation: beat 0.9s ease-in-out infinite alternate; }
+.eq i:nth-child(2) { transform: scaleY(0.8);  animation-duration: 0.7s;  animation-delay: -0.5s; }
+.eq i:nth-child(3) { transform: scaleY(0.55); animation-duration: 1.1s;  animation-delay: -0.2s; }
+.eq i:nth-child(4) { transform: scaleY(1);    animation-duration: 0.6s;  animation-delay: -0.4s; }
+.eq i:nth-child(5) { transform: scaleY(0.7);  animation-duration: 0.95s; animation-delay: -0.8s; }
+.eq i:nth-child(6) { transform: scaleY(0.45); animation-duration: 0.75s; animation-delay: -0.1s; }
+.eq i:nth-child(7) { transform: scaleY(0.65); animation-duration: 1.05s; animation-delay: -0.6s; }
+@keyframes beat { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .pong i, .board i, .start { animation: none; }
+  .pong i, .board i, .start, .eq i { animation: none; }
 }
 
 /* Repo list */
