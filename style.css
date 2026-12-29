@@ -87,8 +87,11 @@ a { color: inherit; }
   line-height: 1;
   background: var(--white);  /* same as the page: invisible, but keeps links readable over scrolled content */
   box-shadow: 0 calc(-1 * var(--bar-top)) 0 var(--white);  /* covers the gap above the bar too */
-  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.35s ease;
 }
+/* Scrolled away (see site.js), unless someone is tabbing through it */
+.bar.is-away:not(:has(:focus-visible)) { transform: translateY(calc(-100% - var(--bar-top))); }
+@media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
 
 .bar > * { display: flex; align-items: center; }
 
