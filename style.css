@@ -13,13 +13,14 @@
   --secondary:  #587990;  /* stone blue: labels, accents */
   --ash-600:    #535f6e;  /* body copy, muted text */
   --primary:    #1034a6;  /* egyptian blue: headings, ink, fills */
-  --tertiary:   #cf2008;  /* scarlet: rare accent — wordmark dot, link hovers */
+  --tertiary:   #cf2008;  /* scarlet: rare accent — link hovers */
 
   --serif: "Newsreader", Georgia, serif;
   --old:   "Old Standard TT", Georgia, serif;
   --mono:  "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;   /* everything but the name: 70s tech mono */
 
-  --bar-h: 40px;
+  --bar-h: 54px;
+  --bar-top: 24px;  /* gap between the floating nav and the top of the window */
 }
 
 /* ---------- Dark mode: same blues, lifted ---------- */
@@ -36,7 +37,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-h) + 24px); }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--bar-top) + var(--bar-h) + 24px); }
 
 body {
   margin: 0;
@@ -70,103 +71,76 @@ a { color: inherit; }
 }
 
 /* =========================================================================
-   Status bar (tmux-ish)
+   Floating nav bar, spanning the .wrap text column
    ========================================================================= */
 .bar {
   position: fixed;
-  inset: 0 0 auto 0;
+  top: var(--bar-top);
+  /* same offset and width as the text inside .wrap */
+  left: calc(max(0px, (100% - 760px) / 2 - 12vw) + 24px);
+  width: min(712px, calc(100% - 48px));
   height: var(--bar-h);
   z-index: 20;
   display: flex;
   align-items: stretch;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1;
-  background: var(--white);
-  border-bottom: 1px solid var(--ash-200);
-  transition: background-color 0.3s ease;
+  background: var(--white);  /* same as the page: invisible, but keeps links readable over scrolled content */
+  box-shadow: 0 calc(-1 * var(--bar-top)) 0 var(--white);  /* covers the gap above the bar too */
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .bar > * { display: flex; align-items: center; }
 
-.bar-seg {
-  padding: 0 14px;
-  border-right: 1px solid var(--ash-200);
-  white-space: nowrap;
-  color: var(--ash-600);
-}
-
-.bar-seg:last-child { border-right: 0; }
-.bar-spacer { flex: 1; }
-.bar-right { border-left: 1px solid var(--ash-200); border-right: 0; }
-
-/* Wordmark: "thobbiz" with a Yoruba under-dot on the o (ọ) */
+/* Logo mark (the strokes from logo.svg, without the tile) */
 .brand {
-  font-family: var(--old);
-  font-size: 20px;
-  letter-spacing: 0.01em;
   color: var(--primary);
-  text-decoration: none;
-  padding: 0 16px;
-  background: var(--ash-50);
 }
-.brand:focus-visible { outline: none; text-decoration: underline; }
-
-.brand-o { position: relative; display: inline-block; }
-.brand-o::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -0.1em;
-  width: 0.15em;
-  height: 0.15em;
-  margin-left: -0.075em;
-  border-radius: 50%;
-  background: var(--tertiary);
-  transform: scale(0);
-  animation: brand-dot 0.6s cubic-bezier(.34, 1.6, .64, 1) 1.3s forwards;
-  transition: background-color 0.2s ease;
-}
-@keyframes brand-dot { to { transform: scale(1); } }
-.brand:hover .brand-o::after { animation: brand-dot-hop 0.5s ease; transform: scale(1); }
-@keyframes brand-dot-hop { 0%, 100% { translate: 0 0; } 40% { translate: 0 0.12em; } }
+.brand svg { display: block; }
+.brand:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Page tabs */
-.nav { display: flex; height: 100%; gap: 0; padding: 0; margin: 0; list-style: none; }
+.bar nav { flex: 1; height: 100%; }
+.nav { display: flex; flex: 1; justify-content: space-evenly; height: 100%; gap: 0; padding: 0; margin: 0; list-style: none; }
 .nav a {
   display: flex;
   align-items: center;
   height: 100%;
-  padding: 0 12px;
+  padding: 0 36px;
   color: var(--ash-600);
   text-decoration: none;
-  border-right: 1px solid var(--ash-200);
   transition: background-color 0.15s ease, color 0.15s ease;
 }
-.nav a:hover,
-.nav a:focus-visible { color: var(--primary); background: var(--ash-50); outline: none; }
-.nav a[aria-current="page"] { color: var(--white); background: var(--primary); }
-
-.clock { font-variant-numeric: tabular-nums; }
-.clock b { font-weight: 400; color: var(--primary); }
+.nav a:hover { color: var(--primary); }
+.nav a:focus-visible { outline: 2px solid var(--primary); outline-offset: -8px; }
+/* Current page: a blue highlight hugging the text */
+.nav a[aria-current="page"] { position: relative; isolation: isolate; color: var(--white); }
+.nav a[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: 13px 28px;
+  z-index: -1;
+  background: var(--primary);
+}
 
 /* Theme toggle: an eye, wide open in light mode, shut in dark mode */
 .theme-toggle {
-  width: var(--bar-h);
+  width: 36px;
   height: 100%;
   display: grid;
-  place-items: center;
+  place-items: center end;
   padding: 0;
   border: 0;
-  border-left: 1px solid var(--ash-200);
   background: transparent;
   color: var(--ash-600);
   cursor: pointer;
   transition: color 0.2s ease, background-color 0.2s ease;
 }
-.theme-toggle:hover,
-.theme-toggle:focus-visible { color: var(--primary); background: var(--ash-50); outline: none; }
+.theme-toggle:hover { color: var(--primary); }
+.theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+.theme-toggle svg { margin-right: -4px; }
 .theme-toggle .eye-open,
 .theme-toggle .eye-shut {
   transform-origin: 12px 12px;
@@ -233,7 +207,7 @@ body:has(.name:focus) .brow-raise { transform: translateY(-2.6%) rotate(4deg); }
 /* =========================================================================
    Shared type
    ========================================================================= */
-main { padding-top: var(--bar-h); }
+main.wrap { padding-top: calc(var(--bar-top) + 14px); }  /* page headers already leave room for a flush bar; this adds the drop */
 
 /* Section labels read like memory offsets: 0x0040  selected_work */
 .label {
@@ -683,19 +657,14 @@ html.pong-live .pong i { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .yo .mk { animation: none; transform: none; opacity: 1; }
   .brow-raise, .brow-still { transition: none; }
-  .brand-o::after { animation: none; transform: none; }
   .js .project { opacity: 1; transform: none; transition: none; }
-}
-
-@media (max-width: 720px) {
-  .clock-seg { display: none; }
 }
 
 @media (max-width: 520px) {
   body { font-size: 16px; }
   .me { height: 70vh; right: -30vw; --me-opacity: 0.09; }
-  .brand { padding: 0 12px; }
-  .nav a { padding: 0 9px; }
+  .nav a { padding: 0 11px; }
+  .nav a[aria-current="page"]::before { inset: 13px 4px; }
   .intro { padding: 12vh 0 8vh; }
   .project-link { grid-template-columns: 1fr auto; padding: 22px 12px; }
   .project-index { display: none; }

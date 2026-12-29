@@ -10,21 +10,6 @@
     try { localStorage.setItem('theme', next); } catch (e) {}
   });
 
-  // ---- Status bar clock: local time in Lagos ----
-  var clock = document.querySelector('.clock');
-  if (clock) {
-    var fmt;
-    try {
-      fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-    } catch (e) { fmt = null; }
-    var tick = function () {
-      if (!fmt) return;
-      clock.innerHTML = 'lagos <b>' + fmt.format(new Date()) + '</b> wat';
-    };
-    tick();
-    setInterval(tick, 1000);
-  }
-
   // ---- Reveal project rows as they scroll into view ----
   var rows = document.querySelectorAll('.project');
   if (rows.length) {
