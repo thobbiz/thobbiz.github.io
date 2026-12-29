@@ -176,7 +176,17 @@
 
   // ---- Table tennis (about page): one background ball drops onto the little
   //      table, rallies between the paddles a few times, then gets smashed off
-  //      in a random direction. Another ball flies in to take its place. ----
+  //      in a random direction. It runs out of steam just inside the edge of the
+  //      screen and hangs there; then the silhouette drags it back, slowly and
+  //      then fast, stopping it just short like the rest. Another ball flies in to take its place. ----
+  var PULL = {
+    lag: 16,        // frames it hangs near the edge before the silhouette starts tugging
+    ramp: 55,       // frames for the tug to build to full strength
+    force: 0.9,     // acceleration at full strength, px per frame^2
+    drag: 0.95,     // velocity kept each frame
+    margin: 28,     // how close to the edge of the screen it may fly, px
+    trail: 14       // length of the streak behind it, in frames
+  };
   var pongTable = document.querySelector('.pong');
   var pong = null;
   if (pongTable) document.documentElement.classList.add('pong-live');   // hides the CSS-only ball
@@ -188,6 +198,30 @@
     else if (p < 2 * W + H) { b.x = p - W - H; b.y = H + 10; }
     else                    { b.x = -10;       b.y = p - 2 * W - H; }
     return b;
+  }
+
+  function onScreen(x, y) {
+    return x >= PULL.margin && y >= PULL.margin && x <= W - PULL.margin && y <= H - PULL.margin;
+  }
+
+  // Pick a random direction and the spot near the screen's edge where the ball
+  // will stall. Skips spots right beside the silhouette, or barely any flight
+  // away: from there the pull would hardly show.
+  function aimSmash(b) {
+    for (var tries = 0; tries < 40; tries++) {
+      var a = Math.random() * Math.PI * 2, dx = Math.cos(a) * 4, dy = Math.sin(a) * 4, x = b.x, y = b.y;
+      while (onScreen(x + dx, y + dy)) { x += dx; y += dy; }
+      if (Math.hypot(x - b.x, y - b.y) > 100 &&
+          distanceToFigure(x, y) > Math.min(FIGURE.range, W * 0.35)) break;
+    }
+    b.ex = Math.max(PULL.margin, Math.min(W - PULL.margin, x));
+    b.ey = Math.max(PULL.margin, Math.min(H - PULL.margin, y));
+    // Pull it towards a part of the silhouette that is on screen too
+    var cell = box.width / N;
+    for (tries = 0; tries < 40; tries++) {
+      pickFigureTarget(b);
+      if (onScreen(box.left + b.cx * cell, box.top + b.cy * cell)) break;
+    }
   }
 
   function updatePong() {
@@ -214,8 +248,8 @@
         b.speed *= 1.06;                                   // the rally heats up
         if (b.hits >= b.maxHits) {
           // smashed: off it goes, in a random direction
-          var a = Math.random() * Math.PI * 2, sp = 9 + Math.random() * 6;
-          b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
+          aimSmash(b);
+          b.smash = 11 + Math.random() * 5;
           b.state = 'exit';
           ripple(b.x, b.y, b.r, 0.7);
         }
@@ -225,9 +259,50 @@
         b.x = left + (right - left) * t;
         b.y = cy + 2 - Math.sin(Math.PI * b.p) * 6;      // a little arc over the net
       }
-    } else {
-      b.x += b.vx; b.y += b.vy;
-      if (b.x < -30 || b.y < -30 || b.x > W + 30 || b.y > H + 30) { pong = newPongBall(); return; }
+    } else if (b.state === 'exit') {
+      // full speed, then braking to a stall just inside the edge
+      var ex = b.ex - b.x, ey = b.ey - b.y, togo = Math.hypot(ex, ey);
+      if (togo < 3) {
+        b.state = 'pulled'; b.t = 0; b.trail = [];
+        b.vx = 0; b.vy = 0;
+      } else {
+        var go = Math.min(b.smash, togo * 0.08);
+        b.x += ex / togo * go; b.y += ey / togo * go;
+      }
+    } else if (b.state === 'pulled') {
+      b.t++;
+      var pull = Math.max(0, Math.min(1, (b.t - PULL.lag) / PULL.ramp));
+      pull *= pull;                                        // barely there at first, then it yanks
+      var cell = box.width / N;
+      var gx = box.left + b.cx * cell - b.x, gy = box.top + b.cy * cell - b.y, g = Math.hypot(gx, gy) || 1;
+      b.vx = b.vx * PULL.drag + gx / g * PULL.force * pull;
+      b.vy = b.vy * PULL.drag + gy / g * PULL.force * pull;
+      // Getting closer is slowed by the same barrier the other balls hit
+      var gap = distanceToFigure(b.x, b.y), f = 1;
+      if (distanceToFigure(b.x + b.vx, b.y + b.vy) < gap) {
+        f = Math.max(0, Math.min(1, (gap - FIGURE.shell) / FIGURE.range));
+      }
+      b.trail.push({ x: b.x, y: b.y });
+      if (b.trail.length > PULL.trail) b.trail.shift();
+      b.x += b.vx * f; b.y += b.vy * f;
+      if (pull === 1 && gap < FIGURE.shell + 1) {
+        b.state = 'held'; b.held = 0;
+        ripple(b.x, b.y, b.r, 0.7);
+      }
+    } else {                                               // held at the barrier, then fades
+      b.trail.shift();
+      if (++b.held > 60) b.alpha -= 0.03;
+      if (b.alpha <= 0) { pong = newPongBall(); return; }
+    }
+
+    if (b.trail && b.trail.length) {
+      ctx.strokeStyle = color; ctx.lineCap = 'round';
+      for (var i = 0; i < b.trail.length; i++) {
+        var from = b.trail[i], to = b.trail[i + 1] || b, q = (i + 1) / b.trail.length;
+        ctx.globalAlpha = 0.35 * q * b.alpha;
+        ctx.lineWidth = b.r * 2 * q;
+        ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
+      }
     }
 
     ctx.fillStyle = color;
