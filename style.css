@@ -217,9 +217,6 @@ a { color: inherit; }
   transition: filter 0.3s ease, opacity 0.3s ease;
 }
 :root[data-theme="dark"] .me { filter: invert(1); --me-opacity: 0.1; }
-/* Quieter behind long-form pages */
-.page-doc .me { --me-opacity: 0.08; }
-:root[data-theme="dark"] .page-doc .me { --me-opacity: 0.06; }
 
 .me img { position: absolute; inset: 0; width: 100%; height: 100%; }
 
