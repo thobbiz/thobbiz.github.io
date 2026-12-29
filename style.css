@@ -15,8 +15,7 @@
   --primary:    #1034a6;  /* egyptian blue: headings, ink, fills */
   --tertiary:   #cf2008;  /* scarlet: rare accent — link hovers */
 
-  --serif: "Newsreader", Georgia, serif;
-  --old:   "Old Standard TT", Georgia, serif;
+  --serif: "Cardo", Georgia, serif;   /* the name only: Venetian old style, in the spirit of Jenson */
   --mono:  "Space Mono", ui-monospace, "SF Mono", Menlo, monospace;   /* everything but the name: 70s tech mono */
 
   --bar-h: 54px;
@@ -281,18 +280,30 @@ code, pre, kbd { font-family: var(--mono); font-size: 0.93em; }
 
 h1.name {
   font-family: var(--serif);
-  font-weight: 300;
+  font-weight: 400;
+  -webkit-text-stroke: 0.01em currentColor;   /* Cardo has no medium: this thickens the regular slightly */
   cursor: default;
   width: fit-content;
   outline: none;
-  font-size: clamp(54px, 10.5vw, 100px);
+  font-size: clamp(36px, 12.3vw, 100px);   /* keeps Oluwantojumi on one line on phones */
   line-height: 0.95;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   margin: 0 0 34px;
 }
-.name .yo { font-family: var(--old); font-weight: 400; letter-spacing: -0.01em; }
 .name .yo, .name em { display: inline-block; }
-.name em { font-style: italic; color: var(--secondary); }
+.name .yo { white-space: nowrap; }
+.name .small { font-size: 0.38em; }   /* "Oluwan" sits back so "tojumi" leads */
+/* How to say it, dictionary style */
+.name .say {
+  margin-left: 1em;
+  font-family: var(--mono);
+  font-size: clamp(12px, 3.4vw, 17px);
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: var(--ash-600);
+  -webkit-text-stroke: 0;
+}
+.name em { font-style: normal; color: var(--secondary); margin-top: 0.2em; }   /* clears the dot under the o */
 
 /* Yoruba tone marks: grow from a dot on load */
 .yo .ch { position: relative; display: inline-block; }
