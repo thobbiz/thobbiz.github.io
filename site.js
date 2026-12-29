@@ -2,7 +2,7 @@
 (function () {
   var root = document.documentElement;
 
-  // ---- Theme toggle (the eye) ----
+  // ---- Theme toggle (sun / moon) ----
   var toggle = document.querySelector('.theme-toggle');
   if (toggle) toggle.addEventListener('click', function () {
     var next = root.dataset.theme === 'dark' ? 'light' : 'dark';

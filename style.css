@@ -124,7 +124,7 @@ a { color: inherit; }
   background: var(--primary);
 }
 
-/* Theme toggle: an eye, wide open in light mode, shut in dark mode */
+/* Theme toggle: a blazing sun in light mode, a cratered full moon in dark mode */
 .theme-toggle {
   width: 36px;
   height: 100%;
@@ -140,15 +140,55 @@ a { color: inherit; }
 .theme-toggle:hover { color: var(--primary); }
 .theme-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
-.theme-toggle svg { margin-right: -4px; }
-.theme-toggle .eye-open,
-.theme-toggle .eye-shut {
+.theme-toggle svg { margin-right: -2px; overflow: visible; }
+
+/* The sun's disc swells into the moon's */
+.orb {
   transform-origin: 12px 12px;
-  transition: transform 0.35s cubic-bezier(.2, .9, .3, 1), opacity 0.25s ease;
+  transition: transform 0.4s cubic-bezier(.3, 1.2, .5, 1) 0.22s;   /* to light: once the craters are gone */
 }
-.theme-toggle .eye-shut { opacity: 0; }
-:root[data-theme="dark"] .theme-toggle .eye-open { opacity: 0; transform: scaleY(0.1); }
-:root[data-theme="dark"] .theme-toggle .eye-shut { opacity: 1; transform: none; }
+:root[data-theme="dark"] .orb { transform: scale(1.9); }
+
+/* Rays grow out of the disc. The theme switch drives `transform`; the blaze
+   drives `scale`, so the two never fight. */
+.ray {
+  transform-origin: 12px 5.4px;
+  transition: transform 0.4s cubic-bezier(.3, 1.5, .5, 1) 0.45s, opacity 0.1s linear 0.45s;
+  animation: blaze 1.5s ease-in-out infinite alternate;
+}
+.rays g:nth-child(even) .ray { animation-delay: -1.5s; }   /* neighbours take turns */
+.rays g:nth-child(3n) .ray { animation-duration: 1.15s; }  /* and drift out of step, like fire */
+@keyframes blaze { from { scale: 1 0.45; } to { scale: 1 1.25; } }
+
+/* To dark: rays go first. (To light: they wait for the craters, see the delays above) */
+:root[data-theme="dark"] .ray {
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 0.3s ease-in, opacity 0.1s linear 0.25s;
+  animation-play-state: paused;
+}
+
+.crater {
+  fill: var(--white);
+  opacity: 0.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  transition: transform 0.25s ease-in;
+}
+:root[data-theme="dark"] .crater {
+  transform: none;
+  transition: transform 0.4s cubic-bezier(.3, 1.5, .5, 1) 0.4s;
+}
+:root[data-theme="dark"] .crater:nth-child(2) { transition-delay: 0.48s; }
+:root[data-theme="dark"] .crater:nth-child(3) { transition-delay: 0.54s; }
+:root[data-theme="dark"] .crater:nth-child(4) { transition-delay: 0.62s; }
+:root[data-theme="dark"] .crater:nth-child(5) { transition-delay: 0.68s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ray { animation: none; }
+  .orb, .ray, .crater, :root[data-theme="dark"] .ray, :root[data-theme="dark"] .crater { transition: none; }
+}
 
 /* =========================================================================
    Background: balls canvas + silhouette
