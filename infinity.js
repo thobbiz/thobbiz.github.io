@@ -1,7 +1,7 @@
 /*
  * Infinity — tiny balls fly at a target but never reach it.
- * Their speed shrinks the closer they get to an invisible shell,
- * so they approach forever and stop just short (like Gojo's Infinity).
+ * They keep most of their speed until they are nearly at an invisible shell,
+ * then brake hard and stop just short of it (like Gojo's Infinity).
  *
  * - At the top of the page they attack the silhouette.
  * - While the cursor is inside the projects section, they hunt the cursor instead.
@@ -80,8 +80,17 @@
   }
 
   // ---- Balls ----
-  var FIGURE = { shell: 26, range: 220 };
-  var CURSOR = { shell: 38, range: 200 };
+  // shell: where they stop, px from the target. range: how far out braking starts.
+  var FIGURE = { shell: 26, range: 110 };
+  var CURSOR = { shell: 38, range: 100 };
+
+  // Share of its speed a ball keeps at distance d. The square root holds the
+  // speed up for longer, so it arrives with some force instead of creeping in.
+  var EASE = 0.2;   // extra slowing that builds up on the way in: 0.2 = 20% by the barrier
+  function braking(d, zone) {
+    var far = Math.max(0, Math.min(1, (d - zone.shell) / zone.range));   // 1 far out, 0 at the barrier
+    return Math.sqrt(far) * (1 - EASE * (1 - far));
+  }
   var balls = [], ripples = [];
   var color;
 
@@ -132,9 +141,7 @@
       if (b.state === 'fly') {
         b.alpha = Math.min(1, b.alpha + 0.04);
         var len = Math.hypot(tx - b.x, ty - b.y) || 1;
-        // Closer to the shell = slower. Linear falloff gives an endless (Zeno) approach.
-        var f = Math.max(0, Math.min(1, (d - zone.shell) / zone.range));
-        var v = b.speed * f;
+        var v = b.speed * braking(d, zone);
         b.x += (tx - b.x) / len * v; b.y += (ty - b.y) / len * v;
         if (v < 0.04) {
           b.state = 'held'; b.held = 0; b.heldHunting = hunting;
@@ -185,7 +192,7 @@
     force: 0.9,     // acceleration at full strength, px per frame^2
     drag: 0.95,     // velocity kept each frame
     margin: 28,     // how close to the edge of the screen it may fly, px
-    trail: 14       // length of the streak behind it, in frames
+    trail: 7        // length of the streak behind it, in frames
   };
   var pongTable = document.querySelector('.pong');
   var pong = null;
@@ -212,7 +219,7 @@
       var a = Math.random() * Math.PI * 2, dx = Math.cos(a) * 4, dy = Math.sin(a) * 4, x = b.x, y = b.y;
       while (onScreen(x + dx, y + dy)) { x += dx; y += dy; }
       if (Math.hypot(x - b.x, y - b.y) > 100 &&
-          distanceToFigure(x, y) > Math.min(FIGURE.range, W * 0.35)) break;
+          distanceToFigure(x, y) > Math.min(220, W * 0.35)) break;
     }
     b.ex = Math.max(PULL.margin, Math.min(W - PULL.margin, x));
     b.ey = Math.max(PULL.margin, Math.min(H - PULL.margin, y));
@@ -280,7 +287,7 @@
       // Getting closer is slowed by the same barrier the other balls hit
       var gap = distanceToFigure(b.x, b.y), f = 1;
       if (distanceToFigure(b.x + b.vx, b.y + b.vy) < gap) {
-        f = Math.max(0, Math.min(1, (gap - FIGURE.shell) / FIGURE.range));
+        f = braking(gap, FIGURE);
       }
       b.trail.push({ x: b.x, y: b.y });
       if (b.trail.length > PULL.trail) b.trail.shift();
@@ -299,7 +306,7 @@
       ctx.strokeStyle = color; ctx.lineCap = 'round';
       for (var i = 0; i < b.trail.length; i++) {
         var from = b.trail[i], to = b.trail[i + 1] || b, q = (i + 1) / b.trail.length;
-        ctx.globalAlpha = 0.35 * q * b.alpha;
+        ctx.globalAlpha = 0.22 * q * b.alpha;
         ctx.lineWidth = b.r * 2 * q;
         ctx.beginPath(); ctx.moveTo(from.x, from.y); ctx.lineTo(to.x, to.y); ctx.stroke();
       }
@@ -319,7 +326,7 @@
   new MutationObserver(readColor).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   layout();
-  var count = W < 600 ? 8 : 22;
+  var count = W < 600 ? 6 : 18;
   for (var n = 0; n < count; n++) { var b = {}; spawn(b, n * 10); balls.push(b); }
   window.addEventListener('resize', layout);
   requestAnimationFrame(step);
