@@ -7,7 +7,7 @@
   <meta name="description" content="Who thobbiz is, what gets built, and where to find it.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cardo&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="icon" href="logo.svg?v=9" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <script>
@@ -30,7 +30,14 @@
   </div>
 
   <header class="bar">
-    <a class="brand" href="index.html" aria-label="thobbiz, home"><span aria-hidden="true">th<span class="brand-o">o</span>bbiz</span></a>
+    <a class="brand" href="index.html" aria-label="thobbiz, home">
+      <svg viewBox="2.7 2.9 23 23" width="30" height="30" aria-hidden="true"
+           fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8.6 4.5V18Q8.6 20.7 10.9 20.4"/>
+        <path d="M4.6 9.2H13"/>
+        <path stroke-width="2" d="M6.8 17L15.9 14.2L12.9 24.3L23.8 20.9"/>
+      </svg>
+    </a>
     <nav aria-label="Pages">
       <ul class="nav">
         <li><a href="index.html">home</a></li>
@@ -38,17 +45,27 @@
         <li><a href="repos.html">repos</a></li>
       </ul>
     </nav>
-    <span class="bar-spacer"></span>
-    <span class="bar-seg bar-right clock-seg"><span class="clock">lagos --:--:-- wat</span></span>
     <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
-           fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round">
-        <g class="eye-open">
-          <path d="M5 13C8 8.8 16 8.8 19 13"/>
-          <circle cx="12" cy="13.6" r="1.5" fill="currentColor" stroke="none"/>
+      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+        <g class="rays" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <g transform="rotate(0 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(36 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(72 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(108 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(144 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(180 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(216 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(252 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(288 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
+          <g transform="rotate(324 12 12)"><line class="ray" x1="12" y1="4.9" x2="12" y2="3.1"/></g>
         </g>
-        <g class="eye-shut">
-          <path d="M5 13H19"/>
+        <circle class="orb" cx="12" cy="12" r="4.8" fill="currentColor"/>
+        <g class="craters">
+          <circle class="crater" cx="8.9" cy="9.2" r="2.1"/>
+          <circle class="crater" cx="15.2" cy="8.4" r="1.2"/>
+          <circle class="crater" cx="14.6" cy="14.4" r="2.6"/>
+          <circle class="crater" cx="8.6" cy="15.4" r="1.3"/>
+          <circle class="crater" cx="12.2" cy="6.1" r="0.8"/>
         </g>
       </svg>
     </button>
@@ -62,22 +79,13 @@
       <p class="summary">Polymath, wandering creative.</p>
 
       <section>
-        <h2>Background</h2>
         <div class="indent">
-          <p><strong>Oluwantojumi Odelola</strong>, known online as <strong>thobbiz</strong>, is based in Lagos, Nigeria. Wanders between disciplines and builds things from first principles.</p>
-          <p>Most of the code lives in Go: a Bitcask-style storage engine (<a href="katastima.html">katastima</a>), an HTTP load balancer (<a href="tantrum.html">tantrum</a>), tooling for a Hyprland desktop (<a href="hypr-go.html">hypr-go</a>), and a run of backend services for payments, wallets and event-driven notifications. Around that: Android apps in Kotlin, MCP servers in Python, and C and assembly from coursework that stuck.</p>
+          <p>Hey, I'm thobbiz: computer programmer, gamer, singer, and basically anything that piques my interest in that particular arc of my life.</p>
+          <p>The programming arc started when I was 13. Back then, I loved building websites for fun, and HTML and CSS were my sauce. I also learnt Python, though I never actually built anything with it (lol).</p>
+          <p>A year later, the gaming arc took over, which led to a hiatus from 2021 to 2023 (worth it).</p>
+          <p>I came back in 2023, picked up Java and started building Android apps, which inadvertently led me to Kotlin. I really loved building Android apps, but my PC was giving up on me, so I went looking for things it could actually handle.</p>
+          <p>Then I found Go, and damnnn, I fucking love it. I've built a couple of systems since, and now I'm here.</p>
         </div>
-      </section>
-
-      <section>
-        <h2>Languages</h2>
-        <dl class="indent">
-          <div class="opt"><dt>go</dt><dd>storage engines, load balancers, CLIs, backend services. katastima, tantrum, hypr-go, thobbiz-pay, async-notification-service.</dd></div>
-          <div class="opt"><dt>kotlin</dt><dd>Android with Jetpack Compose. avatr, Stockey.</dd></div>
-          <div class="opt"><dt>c, asm</dt><dd>closer to the machine. C-stuffs, random-assembly-codes.</dd></div>
-          <div class="opt"><dt>python</dt><dd>MCP servers and algorithm practice. kidney-mcp, lc-solutions.</dd></div>
-          <div class="opt"><dt>java</dt><dd>javaSERP, Java-Stuffs.</dd></div>
-        </dl>
       </section>
 
       <section>
@@ -85,14 +93,15 @@
         <dl class="indent daemons">
           <div class="opt"><dt>table tennis</dt><dd><span class="pong" aria-hidden="true"><i></i></span></dd></div>
           <div class="opt"><dt>chess</dt><dd><span class="board" aria-hidden="true"><i></i></span><span class="saves profile"><a href="https://www.chess.com/member/thobbizzzzz" target="_blank" rel="noopener">chess.com/member/thobbizzzzz</a></span></dd></div>
-          <div class="opt"><dt>games</dt><dd><span class="start" aria-hidden="true">&#9654; press start</span><span class="saves">Arkham series &middot; Hollow Knight: Silksong</span></dd></div>
+          <div class="opt"><dt>games</dt><dd><span class="start" aria-hidden="true">&#9654; press start</span><span class="saves">Arkham series &middot; Hollow Knight: Silksong &middot; Sleeping Dogs &middot; Call of Duty (Modern Warfare) &middot; Elden&nbsp;Ring</span></dd></div>
+          <div class="opt"><dt>music</dt><dd><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="saves genres">indie &middot; rap &middot; pop &middot; gospel (all of it)</span><span class="saves favs">Kanye &middot; Coldplay &middot; Lana Del Rey</span></dd></div>
         </dl>
       </section>
 
       <section>
         <h2>Setup</h2>
         <dl class="indent">
-          <div class="opt"><dt>OS</dt><dd>Linux</dd></div>
+          <div class="opt"><dt>OS</dt><dd>Omarchy (Linux) &middot; macOS Tahoe</dd></div>
           <div class="opt"><dt>WM</dt><dd>Hyprland</dd></div>
           <div class="opt"><dt>TZ</dt><dd>Africa/Lagos (WAT, UTC+1)</dd></div>
         </dl>

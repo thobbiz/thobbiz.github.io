@@ -2,7 +2,7 @@
 (function () {
   var root = document.documentElement;
 
-  // ---- Theme toggle (the eye) ----
+  // ---- Theme toggle (sun / moon) ----
   var toggle = document.querySelector('.theme-toggle');
   if (toggle) toggle.addEventListener('click', function () {
     var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -10,19 +10,22 @@
     try { localStorage.setItem('theme', next); } catch (e) {}
   });
 
-  // ---- Status bar clock: local time in Lagos ----
-  var clock = document.querySelector('.clock');
-  if (clock) {
-    var fmt;
-    try {
-      fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-    } catch (e) { fmt = null; }
-    var tick = function () {
-      if (!fmt) return;
-      clock.innerHTML = 'lagos <b>' + fmt.format(new Date()) + '</b> wat';
-    };
-    tick();
-    setInterval(tick, 1000);
+  // ---- Navbar: slides away on the way down, comes back on the way up ----
+  // Only after a decent stretch in one direction, so small scrolls don't flick it.
+  var bar = document.querySelector('.bar');
+  if (bar) {
+    var HIDE_AFTER = 160, SHOW_AFTER = 120, TOP = 80;   // px
+    var lastY = window.scrollY, turnedAt = lastY, goingDown = false;
+    window.addEventListener('scroll', function () {
+      // ignore the rubber-band bounce past either end of the page
+      var y = Math.max(0, Math.min(window.scrollY, root.scrollHeight - window.innerHeight));
+      if (y === lastY) return;
+      if ((y > lastY) !== goingDown) { goingDown = y > lastY; turnedAt = lastY; }
+      lastY = y;
+      if (y < TOP) bar.classList.remove('is-away');
+      else if (goingDown && y - turnedAt > HIDE_AFTER) bar.classList.add('is-away');
+      else if (!goingDown && turnedAt - y > SHOW_AFTER) bar.classList.remove('is-away');
+    }, { passive: true });
   }
 
   // ---- Reveal project rows as they scroll into view ----
